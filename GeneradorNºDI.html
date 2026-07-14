@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Traslados Secuencial</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; background-color: #f7f9fa; color: #333; }
+        .container { max-width: 400px; margin: 0 auto; background: white; padding: 30px 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        h2 { color: #2c3e50; margin-bottom: 25px; }
+        label { font-weight: bold; display: block; margin-bottom: 8px; text-align: left; }
+        select, button { padding: 14px; font-size: 16px; margin-bottom: 20px; width: 100%; box-sizing: border-box; border-radius: 8px; border: 1px solid #ccc; }
+        button { background-color: #87C43E; color: white; border: none; font-weight: bold; font-size: 18px; cursor: pointer; }
+        button:active { background-color: #6da330; }
+        #resultado-box { margin-top: 15px; padding: 20px; background: #e2f0d9; border: 2px solid #87C43E; border-radius: 8px; display: none; }
+        .label-resultado { font-size: 14px; color: #555; text-transform: uppercase; }
+        #numero-codigo { font-size: 26px; font-weight: bold; color: #2e6930; margin-top: 5px; }
+        .reset-txt { font-size: 11px; color: #999; margin-top: 20px; cursor: pointer; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Nº Identificación</h2>
+    
+    <label for="camion">Selecciona tu Camión:</label>
+    <select id="camion">
+        <option value="1">Vehículo 5186 DBM </option>
+        <option value="2">Vehículo 4642 JNV</option>
+        <option value="3">Vehículo 6557 KHS</option>
+        <option value="4">Vehículo 3977 FSJ</option>
+        <option value="5">Vehículo 2568 JWG</option>
+    </select>
+    
+    <button onclick="generarSiguienteNumero()">GENERAR SIGUIENTE NÚMERO</button>
+
+    <div id="resultado-box">
+        <div class="label-resultado">Nº de Documento Actual:</div>
+        <div id="numero-codigo"></div>
+    </div>
+
+    <div class="reset-txt" onclick="reiniciarConteo()">Reiniciar contador del camión seleccionado</div>
+</div>
+
+<script>
+    function generarSiguienteNumero() {
+        const idCamion = document.getElementById('camion').value;
+        const anio = new Date().getFullYear();
+        
+        // 1. Buscar en la memoria del teléfono qué número le toca a este camión.
+        // Si es la primera vez que se usa, empezará en 1.
+        let contadorActual = localStorage.getItem('contador_camion_' + idCamion);
+        
+        if (!contadorActual) {
+            contadorActual = 1;
+        } else {
+            contadorActual = parseInt(contadorActual) + 1;
+        }
+        
+        // 2. Guardar el nuevo número en la memoria para el próximo viaje
+        localStorage.setItem('contador_camion_' + idCamion, contadorActual);
+        
+        // 3. Formatear el número para que ocupe 6 dígitos (ej: el 1 se convierte en 000001)
+        const digitosOrden = String(contadorActual).padStart(6, '0');
+        
+        // 4. Unir todo: Año + Dígito Camión + 6 dígitos de orden (Total 7 dígitos tras el año)
+        const codigoFinal = `${anio}${idCamion}${digitosOrden}`;
+        
+        // Mostrar el resultado en la pantalla
+        document.getElementById('numero-codigo').innerText = codigoFinal;
+        document.getElementById('resultado-box').style.display = "block";
+    }
+
+    function reiniciarConteo() {
+        const idCamion = document.getElementById('camion').value;
+        if (confirm("¿Seguro que quieres reiniciar el contador del Camión " + idCamion + " a cero?")) {
+            localStorage.removeItem('contador_camion_' + idCamion);
+            alert("Contador reiniciado. El próximo número será el 000001");
+            document.getElementById('resultado-box').style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
